@@ -4,6 +4,8 @@ A small, dependency-free SQL syntax highlighter for the browser. No build step,
 no framework — drop in a `<script>` tag (or `import`/`require` it) and call one
 function.
 
+**[Live demo](https://rozhnev.github.io/sql-highlighter/demo/)**: edit SQL and see it highlighted as you type.
+
 It highlights:
 
 - keywords (`SELECT`, `JOIN`, `GROUP BY`, `CASE WHEN`, window functions, ...)

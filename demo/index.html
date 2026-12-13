@@ -1,38 +1,106 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>sql-highlighter demo</title>
-<link rel="stylesheet" href="../sql-highlighter.css">
-<style>
-    body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        max-width: 760px;
-        margin: 2rem auto;
-        padding: 0 1rem;
-        background: #fff;
-        color: #24292e;
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>sql-highlighter: lightweight SQL syntax highlighting for the browser</title>
+  <meta name="description" content="Live demo of sql-highlighter, a small dependency-free JavaScript library that highlights SQL keywords, functions, data types, strings, comments and numbers in code blocks. Edit SQL and see it highlighted as you type.">
+  <link rel="stylesheet" href="../sql-highlighter.css">
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px;
+      --bg: #eef1f5; --fg: #1f2328; --muted: #6e7781; --line: #d0d7de; --panel: #ffffff; --accent: #0069e6;
+      --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; }
+    html[data-theme="dark"] { color-scheme: dark; --bg: #121212; --fg: #e6e6e6; --muted: #9a9a9a; --line: #333333; --panel: #1c1c1c; --accent: #6cb6ff; }
+    body { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; height: 100vh; background: var(--bg); color: var(--fg); }
+    a { color: var(--accent); }
+    .top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 16px 0; }
+    .top h1 { font-size: 18px; margin: 0; }
+    .top .tagline { color: var(--muted); }
+    .top .links { margin-left: auto; display: flex; gap: 14px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 8px 16px 10px; border-bottom: 1px solid var(--line); }
+    .group { display: flex; gap: 6px; align-items: center; }
+    .sep { width: 1px; align-self: stretch; background: var(--line); }
+    select, button { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+    button:hover, select:hover { border-color: var(--accent); }
+    .info { color: var(--muted); font-variant-numeric: tabular-nums; }
+    #status { color: var(--accent); }
+
+    main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 12px 16px; min-height: 0; }
+    .pane { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+    .pane h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 6px; }
+    #sql, #out { flex: 1; min-height: 0; margin: 0; font: 13px/1.5 var(--mono); border: 1px solid var(--line); border-radius: 6px; tab-size: 4; }
+    #sql { resize: none; padding: 1em; color: var(--fg); background: var(--panel); white-space: pre; overflow: auto; }
+    #sql:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+    #out { overflow: auto; }
+    #out code { min-height: 100%; box-sizing: border-box; white-space: pre; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 0 16px 10px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+    .legend i { width: 10px; height: 10px; border-radius: 2px; background: currentColor; }
+    .legend b { font-weight: 600; }
+    .legend em { font-style: normal; color: var(--muted); }
+
+    footer { padding: 8px 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+    footer code { font: 12px var(--mono); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; overflow-x: auto; max-width: 100%; white-space: nowrap; }
+    footer button { font-size: 12px; padding: 2px 8px; }
+    @media (max-width: 800px) {
+      body { height: auto; grid-template-rows: none; }
+      main { grid-template-columns: minmax(0, 1fr); }
+      #sql, #out { flex: none; height: 45vh; }
+      .top .links { margin-left: 0; }
+      .sep { display: none; }
     }
-    html[data-theme="dark"] body {
-        background: #0d1117;
-        color: #f0f6fc;
-    }
-    pre {
-        margin: 1.5rem 0;
-        border-radius: 6px;
-        border: 1px solid rgba(0,0,0,0.1);
-    }
-    button {
-        cursor: pointer;
-        padding: 0.5rem 1rem;
-    }
-</style>
+  </style>
 </head>
 <body>
-    <h1>sql-highlighter demo</h1>
-    <button id="theme-toggle">Toggle dark mode</button>
+  <div class="top">
+    <h1>sql-highlighter</h1>
+    <span class="tagline">Lightweight, dependency-free SQL syntax highlighting for the browser</span>
+    <span class="links">
+      <a href="https://github.com/rozhnev/sql-highlighter">GitHub</a>
+      <a href="https://github.com/rozhnev/sql-highlighter#readme">Docs</a>
+      <a href="https://sqlize.online">sqlize.online</a>
+      <a href="https://sqltest.online">sqltest.online</a>
+    </span>
+  </div>
+  <div class="bar">
+    <div class="group">
+      <label for="sample">Example</label>
+      <select id="sample"></select>
+    </div>
+    <span class="sep"></span>
+    <div class="group">
+      <label><input type="checkbox" id="dark"> Dark</label>
+    </div>
+    <span class="sep"></span>
+    <div class="group">
+      <button id="copyHtml" type="button" title="Copy the highlighted block as HTML">Copy HTML</button>
+      <button id="share" type="button" title="Copy a link to this page with your SQL in it">Share link</button>
+    </div>
+    <span class="info" id="timing"></span>
+    <span id="status" role="status"></span>
+  </div>
+  <main>
+    <div class="pane">
+      <h2><label for="sql">Your SQL (edit me)</label></h2>
+      <textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    </div>
+    <div class="pane">
+      <h2>Highlighted</h2>
+      <pre id="out"><code class="language-sql"></code></pre>
+    </div>
+  </main>
+  <div class="legend language-sql" id="legend" style="background: none; padding-top: 0; overflow: visible"></div>
+  <footer>
+    <span>Use it:</span>
+    <code id="snippet"></code>
+    <button id="copySnippet" type="button">Copy</button>
+  </footer>
 
-    <pre><code class="language-sql">-- find the top 5 customers by total spend
+  <script src="../sql-highlighter.js"></script>
+  <script>
+    const samples = {
+      analytics: ['Analytics query', `-- find the top 5 customers by total spend
 SELECT
     c.id,
     c.name,
@@ -45,24 +113,185 @@ WHERE o.status <> 'cancelled'
 GROUP BY c.id, c.name
 HAVING SUM(o.total) > 100
 ORDER BY lifetime_value DESC
-LIMIT 5;
-
-/* schema for reference */
-CREATE TABLE customers (
+LIMIT 5;`],
+      window: ['Window functions', `-- rank films by rental count inside each category
+SELECT
+    category,
+    title,
+    rentals,
+    RANK() OVER (PARTITION BY category ORDER BY rentals DESC) AS place,
+    ROUND(100.0 * rentals / SUM(rentals) OVER (PARTITION BY category), 1) AS share_pct,
+    NTILE(4) OVER (ORDER BY rentals) AS quartile
+FROM film_rentals
+ORDER BY category, place;`],
+      cte: ['Recursive CTE', `/* walk an org chart from the CEO down */
+WITH RECURSIVE chain AS (
+    SELECT id, name, manager_id, 1 AS depth
+    FROM employees
+    WHERE manager_id IS NULL
+    UNION ALL
+    SELECT e.id, e.name, e.manager_id, c.depth + 1
+    FROM employees AS e
+    INNER JOIN chain AS c ON e.manager_id = c.id
+)
+SELECT CONCAT(REPEAT('  ', depth - 1), name) AS org_chart
+FROM chain
+ORDER BY depth, name;`],
+      dates: ['Dates and times', `-- from sqltest.online's date and time functions lesson
+SELECT
+    rental_date,
+    DATE_ADD(rental_date, INTERVAL 7 DAY) AS return_due,
+    DATEDIFF(return_date, rental_date) AS rental_duration,
+    YEAR(rental_date) AS rental_year,
+    DATE_FORMAT(rental_date, '%W, %M %e') AS pretty_date
+FROM rental
+WHERE rental_date > DATE_SUB(CURRENT_DATE, INTERVAL 30 DAY)
+LIMIT 3;`],
+      ddl: ['Tables and data', `CREATE TABLE customers (
     id INT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
+    email VARCHAR(320) UNIQUE,
+    balance DECIMAL(10, 2) DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);</code></pre>
+);
 
-<script src="../sql-highlighter.js"></script>
-<script>
-    SQLHighlighter.highlightCodeBlocks();
+CREATE TABLE orders (
+    id BIGINT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    total NUMERIC(12, 2),
+    meta JSON,
+    FOREIGN KEY (customer_id) REFERENCES customers (id)
+);
 
-    const toggle = document.getElementById('theme-toggle');
-    toggle.addEventListener('click', () => {
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+INSERT INTO customers (id, name, email) VALUES
+    (1, 'Ada Lovelace', 'ada@example.com'),
+    (2, 'Edgar Codd', 'ted@example.com');
+
+UPDATE customers SET balance = balance + 25.50 WHERE id = 2;`],
+      json: ['JSON functions', `SELECT
+    id,
+    JSON_EXTRACT(meta, '$.shipping.city') AS city,
+    JSON_LENGTH(meta, '$.items') AS item_count,
+    JSON_KEYS(meta) AS fields
+FROM orders
+WHERE JSON_VALID(meta)
+    AND JSON_TYPE(JSON_EXTRACT(meta, '$.items')) = 'ARRAY';`],
+      edge: ['Tricky cases', `-- keywords inside strings and comments stay plain: SELECT FROM WHERE
+SELECT
+    'It''s a SELECT inside a string' AS quoted,
+    "double ""quoted"" text" AS dq,
+    count,                -- a column called count: not a function call
+    COUNT(*) AS total,    -- this one is a call
+    datetime1,            /* digits inside names are not numbers */
+    order_date,           -- "order" and "or" inside a name are not keywords
+    origin
+FROM t1
+WHERE description LIKE '%DROP TABLE%'
+    AND status IS NOT NULL;`],
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const code = $('out').firstElementChild;
+    const kinds = [
+      ['keyword', 'Keywords'], ['built-in', 'Functions and constants'], ['type', 'Data types'],
+      ['string', 'Strings'], ['number', 'Numbers'], ['comment', 'Comments'],
+    ];
+    const cdn = 'https://cdn.jsdelivr.net/gh/rozhnev/sql-highlighter@v1.0.2';
+    $('snippet').textContent = `<link rel="stylesheet" href="${cdn}/sql-highlighter.min.css"> <script src="${cdn}/sql-highlighter.min.js"><\/script> <script>SQLHighlighter.highlightCodeBlocks()<\/script>`;
+    for (const [value, [label]] of Object.entries(samples)) $('sample').append(new Option(label, value));
+    $('sample').append(new Option('Your SQL', 'custom'));
+
+    function render() {
+      code.textContent = $('sql').value;
+      const t0 = performance.now();
+      SQLHighlighter.highlightCodeSQL(code);
+      const ms = performance.now() - t0;
+      const lines = $('sql').value.split('\n').length;
+      $('timing').textContent = `${lines} lines highlighted in ${ms < 1 ? ms.toFixed(2) : ms.toFixed(1)} ms`;
+      $('legend').replaceChildren(...kinds.map(([cls, label]) => {
+        const item = document.createElement('span');
+        item.className = cls;
+        item.innerHTML = '<i></i>';
+        const text = document.createElement('b');
+        text.textContent = label;
+        const count = document.createElement('em');
+        count.textContent = code.querySelectorAll(`.${cls.replace('-', '\\-')}`).length;
+        item.append(text, count);
+        return item;
+      }));
+    }
+
+    function setTheme(dark) {
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      $('dark').checked = dark;
+    }
+    function setUrl(params, hash = '') {
+      const url = new URL(location.href);
+      url.search = new URLSearchParams(params).toString();
+      url.hash = hash;
+      history.replaceState(null, '', url);
+    }
+    const toBase64 = (text) => btoa(String.fromCharCode(...new TextEncoder().encode(text))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const fromBase64 = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
+    const themeParam = () => ($('dark').checked ? 'dark' : 'light');
+
+    function loadSample() {
+      const key = $('sample').value;
+      if (key === 'custom') return;
+      $('sql').value = samples[key][1];
+      setUrl({ sample: key, theme: themeParam() });
+      render();
+    }
+    let flashTimer;
+    function flash(text) {
+      $('status').textContent = text;
+      clearTimeout(flashTimer);
+      flashTimer = setTimeout(() => { $('status').textContent = ''; }, 2000);
+    }
+    async function copy(text, done) {
+      try { await navigator.clipboard.writeText(text); flash(done); } catch { flash('Copy failed: your browser blocked the clipboard'); }
+    }
+
+    let typingTimer;
+    $('sql').addEventListener('input', () => {
+      $('sample').value = 'custom';
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(render, 60);
     });
-</script>
+    $('sql').addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
+      e.preventDefault();
+      document.execCommand('insertText', false, '    ');
+    });
+    $('sample').onchange = loadSample;
+    $('dark').onchange = () => {
+      setTheme($('dark').checked);
+      const params = new URLSearchParams(location.search);
+      params.set('theme', themeParam());
+      setUrl(Object.fromEntries(params), location.hash.slice(1));
+    };
+    $('copyHtml').onclick = () => copy(`<pre><code class="language-sql">${code.innerHTML}</code></pre>`, 'Highlighted HTML copied');
+    $('share').onclick = () => {
+      setUrl({ theme: themeParam() }, `sql=${toBase64($('sql').value)}`);
+      copy(location.href, 'Link copied');
+    };
+    $('copySnippet').onclick = () => copy($('snippet').textContent.replace(/> </g, '>\n<'), 'Snippet copied');
+
+    // Start: SQL from a shared link, otherwise ?sample=; theme from ?theme=, otherwise the OS preference
+    const params = new URLSearchParams(location.search);
+    setTheme(params.has('theme') ? params.get('theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+    const shared = new URLSearchParams(location.hash.slice(1)).get('sql');
+    let sharedSql = null;
+    try { if (shared) sharedSql = fromBase64(shared); } catch { /* broken link: fall back to an example */ }
+    if (sharedSql !== null) {
+      $('sample').value = 'custom';
+      $('sql').value = sharedSql;
+      render();
+    } else {
+      $('sample').value = samples[params.get('sample')] ? params.get('sample') : 'analytics';
+      loadSample();
+    }
+    window.__demo = { render, setTheme }; // used by the automated browser checks
+  </script>
 </body>
 </html>
